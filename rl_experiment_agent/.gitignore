@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+outputs/figures/*
+outputs/logs/*
+outputs/pids/*
+outputs/reports/*
+!outputs/figures/.gitkeep
+!outputs/logs/.gitkeep
+!outputs/pids/.gitkeep
+!outputs/reports/.gitkeep

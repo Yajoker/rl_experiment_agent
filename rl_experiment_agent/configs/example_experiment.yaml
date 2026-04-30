@@ -1,0 +1,42 @@
+experiment:
+  name: irsim_mvp_example
+  seed: 42
+
+training:
+  entrypoint: train.py
+  args:
+    seed: 42
+    episodes: 500
+    env: irsim
+  extra_args: []
+
+runtime:
+  cwd: ..
+  python: python
+  unbuffered: true
+  use_poetry: false
+  use_xvfb: false
+  xvfb_args:
+    - -a
+  use_nohup: false
+  pythonpath:
+    - ..
+    - ../SIM_ENV
+  env: {}
+  log_path: outputs/logs/irsim_mvp_example_train.log
+  pid_file: outputs/pids/irsim_mvp_example.pid
+
+metrics:
+  final_window: 10
+
+thresholds:
+  min_episodes_for_rate_checks: 5
+  high_collision_rate: 0.30
+  high_timeout_rate: 0.30
+  low_success_rate: 0.50
+  reward_window: 20
+  reward_min_improvement: 1.0
+
+outputs:
+  figures_dir: outputs/figures
+  reports_dir: outputs/reports
