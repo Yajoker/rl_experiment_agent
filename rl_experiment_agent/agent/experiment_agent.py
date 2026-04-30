@@ -7,14 +7,9 @@ from typing import Any
 
 import yaml
 
-from .anomaly_detector import AnomalyDetector
 from .command_builder import CommandBuilder, CommandSpec
-from .diagnosis_engine import DiagnosisEngine
-from .log_parser import LogParser
-from .metric_extractor import MetricExtractor
+from .multi_agent_coordinator import MultiAgentAnalysisCoordinator
 from .process_manager import ProcessManager, ProcessStartResult, ProcessStatus
-from .report_generator import ReportGenerator
-from .visualizer import Visualizer
 
 
 class ExperimentAgent:
@@ -37,47 +32,18 @@ class ExperimentAgent:
 
     def analyze(self, log_path: Path | str) -> dict[str, Any]:
         resolved_log_path = self._resolve_path(log_path)
-        parser = LogParser()
-        parsed = parser.parse_file(resolved_log_path)
-
-        metrics_config = self.config.get("metrics", {}) or {}
-        metrics = MetricExtractor(final_window=int(metrics_config.get("final_window", 10))).extract(parsed)
-
-        anomalies = AnomalyDetector(self.config.get("thresholds", {}) or {}).detect(metrics, parsed)
-        anomaly_dicts = [anomaly.to_dict() for anomaly in anomalies]
-        diagnoses = DiagnosisEngine().diagnose(anomalies)
-
         experiment_name = self.experiment_name
         figures_dir = self._output_path("figures_dir", "outputs/figures")
         reports_dir = self._output_path("reports_dir", "outputs/reports")
-
-        figures = Visualizer(figures_dir).plot_all(metrics, experiment_name)
         command = self.build_command().command
-
-        report_config = dict(self.config)
-        report_config["_parsed_total_lines"] = parsed.total_lines
-        report_path = ReportGenerator(reports_dir).generate(
+        coordinator = MultiAgentAnalysisCoordinator(
+            config=dict(self.config),
             experiment_name=experiment_name,
-            config=report_config,
-            log_path=resolved_log_path,
-            metrics=metrics,
-            anomalies=anomaly_dicts,
-            diagnoses=diagnoses,
-            figures=figures,
             command=command,
+            figures_dir=figures_dir,
+            reports_dir=reports_dir,
         )
-
-        return {
-            "experiment_name": experiment_name,
-            "log_path": str(resolved_log_path),
-            "metrics": metrics,
-            "anomalies": anomaly_dicts,
-            "diagnoses": diagnoses,
-            "figures": [str(path) for path in figures],
-            "report_path": str(report_path),
-            "parsed_total_lines": parsed.total_lines,
-            "clean_exit": parsed.clean_exit,
-        }
+        return coordinator.analyze(resolved_log_path)
 
     @property
     def experiment_name(self) -> str:

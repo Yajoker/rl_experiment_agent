@@ -25,11 +25,22 @@ class ReportGenerator:
         diagnoses: list[dict[str, Any]],
         figures: list[Path],
         command: str | None = None,
+        collaboration_trace: list[dict[str, Any]] | None = None,
     ) -> Path:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         report_path = self.output_dir / f"{self._slug(experiment_name)}_{timestamp}.md"
         report_path.write_text(
-            self._render(experiment_name, config, log_path, metrics, anomalies, diagnoses, figures, command),
+            self._render(
+                experiment_name,
+                config,
+                log_path,
+                metrics,
+                anomalies,
+                diagnoses,
+                figures,
+                command,
+                collaboration_trace or [],
+            ),
             encoding="utf-8",
         )
         return report_path
@@ -44,6 +55,7 @@ class ReportGenerator:
         diagnoses: list[dict[str, Any]],
         figures: list[Path],
         command: str | None,
+        collaboration_trace: list[dict[str, Any]],
     ) -> str:
         generated_at = datetime.now().isoformat(timespec="seconds")
         metric_rows = [
@@ -69,6 +81,26 @@ class ReportGenerator:
         ]
         if command:
             lines.extend(["## Training Command", "", "```bash", command, "```", ""])
+
+        lines.extend(["## Multi-Agent Collaboration Trace", ""])
+        if collaboration_trace:
+            lines.extend(["| Agent | Role | Status | Summary |", "| --- | --- | --- | --- |"])
+            for step in collaboration_trace:
+                lines.append(
+                    "| "
+                    + " | ".join(
+                        [
+                            self._escape_table(str(step.get("agent_name", "unknown"))),
+                            self._escape_table(str(step.get("role", ""))),
+                            self._escape_table(str(step.get("status", ""))),
+                            self._escape_table(str(step.get("summary", ""))),
+                        ]
+                    )
+                    + " |"
+                )
+        else:
+            lines.append("Single-agent analysis path or no collaboration trace was recorded.")
+        lines.append("")
 
         lines.extend(["## Metrics", "", "| Metric | Value |", "| --- | --- |"])
         for key, value in metric_rows:
@@ -128,3 +160,6 @@ class ReportGenerator:
     def _slug(self, value: str) -> str:
         slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", value.strip())
         return slug or "experiment"
+
+    def _escape_table(self, value: str) -> str:
+        return value.replace("|", "\\|").replace("\n", " ")

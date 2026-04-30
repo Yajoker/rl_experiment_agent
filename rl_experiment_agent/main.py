@@ -78,6 +78,7 @@ def _analysis_summary(result: dict[str, Any]) -> str:
         "avg_reward": metrics.get("avg_reward"),
         "final_avg_reward": metrics.get("final_avg_reward"),
         "anomaly_count": len(result["anomalies"]),
+        "collaboration_agents": [step.get("agent_name") for step in result.get("collaboration_trace", [])],
         "report_path": result["report_path"],
         "figures": result["figures"],
     }

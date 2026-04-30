@@ -8,11 +8,28 @@ It can:
 - build training commands with `PYTHONPATH`, `poetry`, `xvfb-run`, `nohup`, log paths, and PID paths;
 - start training processes and save PID files;
 - check whether a saved PID is still running;
+- run a deterministic in-process multi-agent analysis workflow;
 - parse existing training logs;
 - extract reward, success, collision, timeout, and step metrics;
 - detect common anomalies;
 - generate matplotlib figures;
 - generate Markdown experiment reports.
+
+## Multi-Agent Analysis Workflow
+
+The MVP now uses a lightweight multi-agent collaboration pattern during `analyze`.
+These are deterministic Python specialist agents, not separate LLM calls and not separate OS processes.
+
+The workflow is:
+
+1. `LogParsingAgent`: reads the training log and extracts episode records plus raw error signals.
+2. `MetricAnalysisAgent`: calculates aggregate metrics.
+3. `AnomalyReviewAgent`: checks metrics and log issues against configured anomaly rules.
+4. `DiagnosisAgent`: maps anomaly types to likely causes and suggestions.
+5. `VisualizationAgent`: creates reward and metric figures.
+6. `ReportWritingAgent`: writes the final Markdown report.
+
+Each specialist returns a structured step summary. The final analysis result contains `collaboration_trace`, and the Markdown report includes a `Multi-Agent Collaboration Trace` table.
 
 ## Installation
 
@@ -35,6 +52,7 @@ See `configs/example_experiment.yaml`.
 
 Important sections:
 
+- `analysis`: declares the multi-agent analysis mode.
 - `experiment`: experiment name and seed.
 - `training.entrypoint`: training script, resolved from `runtime.cwd`.
 - `training.args`: command-line arguments converted to `--key value`.

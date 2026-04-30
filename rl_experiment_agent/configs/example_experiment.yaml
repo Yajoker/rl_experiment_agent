@@ -2,6 +2,10 @@ experiment:
   name: irsim_mvp_example
   seed: 42
 
+analysis:
+  mode: multi_agent
+  description: deterministic in-process specialist agents for log parsing, metrics, anomaly review, diagnosis, visualization, and reporting
+
 training:
   entrypoint: train.py
   args:

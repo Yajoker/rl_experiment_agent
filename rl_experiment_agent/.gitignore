@@ -6,6 +6,7 @@ outputs/figures/*
 outputs/logs/*
 outputs/pids/*
 outputs/reports/*
+outputs/test_runs/
 !outputs/figures/.gitkeep
 !outputs/logs/.gitkeep
 !outputs/pids/.gitkeep
